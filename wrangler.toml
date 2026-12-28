@@ -1,0 +1,6 @@
+name = "clearward-iris5"
+compatibility_date = "2026-12-28"
+pages_build_output_dir = "public"
+
+# Set SIGN_SPEAK_API_KEY via Cloudflare Pages secrets:
+# wrangler pages secret put SIGN_SPEAK_API_KEY --project-name clearward-iris5

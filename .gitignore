@@ -1,0 +1,7 @@
+.deploy/
+.wrangler/
+node_modules/
+.dev.vars
+.env
+.env.*
+*.log
