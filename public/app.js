@@ -255,7 +255,8 @@ if (typeof document !== "undefined") {
     recInterval: null,
     recSeconds: 0,
     lastTranslation: null,
-    turns: []
+    turns: [],
+    serverKey: null // true when /api/sign-speak/health reports a server-side Sign-Speak key
   };
 
   const client = new SignSpeakClient(() => state.sessionKey);
@@ -324,7 +325,14 @@ if (typeof document !== "undefined") {
     $("metric-esi").textContent = triage.esi;
     $("metric-pain").textContent = triage.painScore !== null ? `${triage.painScore} / 10` : "Not stated";
     $("metric-allergy").textContent = triage.allergy;
-    $("metric-latency").textContent = `${(result.latencyMs / 1000).toFixed(2)} s`;
+    const isSample = result.source === "demo";
+    $("metric-latency-label").textContent = isSample ? "DEMO LATENCY (sample)" : "IRIS 5 LATENCY (measured)";
+    $("metric-latency").textContent = isSample
+      ? "Sample value"
+      : `${(result.latencyMs / 1000).toFixed(2)} s`;
+    $("transcript-eyebrow").textContent = isSample
+      ? "DEMO TRANSCRIPT · PREPARED EXAMPLE, NOT A LIVE IRIS 5 RESULT"
+      : (typeof result.confidence === "number" ? "LIVE IRIS 5 RESULT · TRANSLATED FROM YOUR VIDEO · CONFIDENCE " + result.confidence.toFixed(3) : "LIVE IRIS 5 RESULT · TRANSLATED FROM YOUR VIDEO");
 
     const redBox = $("red-flag-box");
     if (triage.redFlags.length > 0) {
@@ -361,7 +369,7 @@ if (typeof document !== "undefined") {
     if (!sc) return;
     resetSteps();
     setModePill(true);
-    setAlert(`Running Sign-Speak IRIS 5 clinical pipeline (${state.model})…`);
+    setAlert(`Replaying a prepared demo transcript: ${sc.title}. This is an example, not a live IRIS 5 analysis.`);
 
     setStep("upload", "active", "purpose=input");
     await new Promise((r) => setTimeout(r, 260));
@@ -378,7 +386,7 @@ if (typeof document !== "undefined") {
     setStep("triage", "done", "Parsed");
     setModePill(false);
 
-    renderTranslation({ ...sc, model: state.model });
+    renderTranslation({ ...sc, model: state.model, source: "demo" });
   }
 
   async function processLiveVideo(blob, filename) {
@@ -403,14 +411,51 @@ if (typeof document !== "undefined") {
         translationId: tr.id,
         model: state.model,
         latencyMs: Math.round(performance.now() - t0),
+        source: "live",
+        confidence: typeof tr.confidence === "number" ? tr.confidence : null,
         text: tr.text || "(No ASL speech detected)",
-        segments: tr.segments || [{ start: 0, end: 5, text: tr.text || "" }]
+        segments: tr.segments || []
       });
     } catch (err) {
       setAlert(`Sign-Speak API error: ${err.message}`, true);
     } finally {
       setModePill(false);
     }
+  }
+
+  // Own recordings/uploads: use the real IRIS 5 API whenever a key is available
+  // (server-side key or a judge session key). Never show a prepared scenario as if it
+  // were the analysis of the user's own video.
+  function canUseLiveApi() {
+    return state.mode === "live" || state.serverKey === true || Boolean(state.sessionKey);
+  }
+
+  async function refreshServerKey() {
+    try {
+      const h = await client.health();
+      state.serverKey = Boolean(h && h.hasServerKey);
+    } catch {
+      state.serverKey = false;
+    }
+    updateIntakeNote();
+  }
+
+  function updateIntakeNote() {
+    const note = $("intake-note");
+    if (!note) return;
+    note.textContent = canUseLiveApi()
+      ? "Record or upload your own ASL clip: it is sent to the live Sign-Speak IRIS 5 API and the result below is the real IRIS 5 translation. The scenario cards replay prepared demo transcripts."
+      : "The live Sign-Speak API is not available right now, so recording or uploading your own clip will not be translated. The scenario cards replay prepared demo transcripts.";
+  }
+
+  async function handleOwnVideo(blob, filename) {
+    if (state.serverKey === null && !state.sessionKey && state.mode !== "live") await refreshServerKey();
+    if (canUseLiveApi()) {
+      await processLiveVideo(blob, filename);
+      return;
+    }
+    resetSteps();
+    setAlert("Your video was not translated: Clinical Demo Mode does not analyse your own video and the live Sign-Speak API is unavailable. Pick a demo scenario below (prepared example), or add a Sign-Speak API key in API Settings.", true);
   }
 
   // Event wiring
@@ -471,11 +516,7 @@ if (typeof document !== "undefined") {
       mr.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
         const blob = new Blob(chunks, { type: mr.mimeType || "video/webm" });
-        if (state.mode === "live") {
-          await processLiveVideo(blob, "clearward-asl.webm");
-        } else {
-          await runDemoScenario("chest-pain");
-        }
+        await handleOwnVideo(blob, "clearward-asl.webm");
       };
 
       mr.start();
@@ -506,16 +547,7 @@ if (typeof document !== "undefined") {
     video.srcObject = null;
     video.src = URL.createObjectURL(file);
     $("camera-overlay").hidden = true;
-    if (state.mode === "live") {
-      await processLiveVideo(file, file.name);
-    } else {
-      await runDemoScenario("pediatric-fever");
-    }
-  });
-
-  $("btn-realtime").addEventListener("click", () => {
-    setAlert("WebRTC Live Session (POST /v1/realtime/calls): Ready — requires Live Sign-Speak API key in API Settings.");
-    $("api-modal").hidden = false;
+    await handleOwnVideo(file, file.name);
   });
 
   $("btn-generate-asl").addEventListener("click", async () => {
@@ -551,7 +583,7 @@ if (typeof document !== "undefined") {
       const fill = $("avatar-progress-fill");
       fill.style.width = "12%";
       requestAnimationFrame(() => { fill.style.width = "100%"; });
-      setAlert("ASL reply queued & displayed visually for the Deaf patient.");
+      setAlert("Demo preview: text gloss only, not a signed avatar video. Switch to Live Sign-Speak API in API Settings to render the real ASL avatar via POST /v1/sign/generations.");
     }
   });
 
@@ -614,7 +646,8 @@ if (typeof document !== "undefined") {
     state.sessionKey = $("judge-api-key").value.trim();
     setModePill(false);
     $("api-modal").hidden = true;
-    setAlert(state.mode === "live" ? "Live Sign-Speak IRIS 5 API enabled via /api/sign-speak proxy." : "Clinical Demo Mode active.");
+    updateIntakeNote();
+    setAlert(state.mode === "live" ? "Live Sign-Speak IRIS 5 API enabled via /api/sign-speak proxy." : "Clinical Demo Mode active. Scenario cards replay prepared transcripts; your own recordings and uploads still go to the live IRIS 5 API when a key is available.");
   });
   $("btn-test-health").addEventListener("click", async () => {
     const out = $("health-out");
@@ -627,6 +660,8 @@ if (typeof document !== "undefined") {
       out.textContent = `Proxy check unavailable on static file server (works on Cloudflare Pages / wrangler pages dev).\nError: ${err.message}`;
     }
   });
+
+  refreshServerKey();
 
   // Auto-load first scenario for instant visual clarity if ?demo=1
   if (new URLSearchParams(window.location.search).get("demo") === "1") {

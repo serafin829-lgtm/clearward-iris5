@@ -37,15 +37,15 @@
       <div class="model-select-wrap">
         <label for="model-select" class="sr-only">IRIS 5 Recognition Model</label>
         <select id="model-select" class="select-compact" title="Sign-Speak IRIS 5 Model">
-          <option value="iris.5.glance" selected>iris.5.glance (Balanced · 79.9 BLEURT)</option>
-          <option value="iris.5.glimpse">iris.5.glimpse (Fastest · 0.86s)</option>
-          <option value="iris.5.view">iris.5.view (High Accuracy · 80.7 BLEURT)</option>
-          <option value="iris.5.gaze">iris.5.gaze (Long-Form · 68.36 BLEURT)</option>
+          <option value="iris.5.glance" selected>iris.5.glance · Balanced</option>
+          <option value="iris.5.glimpse">iris.5.glimpse · Fastest</option>
+          <option value="iris.5.view">iris.5.view · High accuracy</option>
+          <option value="iris.5.gaze">iris.5.gaze · Long-form</option>
         </select>
       </div>
 
-      <button type="button" class="btn-ghost" id="btn-contrast" aria-pressed="false" title="Toggle WCAG AAA High Contrast">
-        AAA Contrast
+      <button type="button" class="btn-ghost" id="btn-contrast" aria-pressed="false" title="Toggle high-contrast mode">
+        High Contrast
       </button>
       <button type="button" class="btn-ghost" id="btn-theme" aria-pressed="false" title="Toggle Night Shift Dark Mode">
         Night Shift
@@ -111,10 +111,8 @@
           Upload ASL Video
           <input type="file" id="file-upload" accept="video/mp4,video/webm,video/quicktime" hidden />
         </label>
-        <button type="button" class="btn-ghost" id="btn-realtime" title="Live WebRTC streaming via POST /v1/realtime/calls">
-          WebRTC Live
-        </button>
       </div>
+      <p class="intake-note" id="intake-note">Checking whether the live Sign-Speak IRIS 5 API is available for your own recordings and uploads…</p>
 
       <!-- PIPELINE STEPPER -->
       <ol class="pipeline-stepper" id="pipeline-stepper" aria-label="IRIS 5 Translation Pipeline">
@@ -144,7 +142,7 @@
       <div class="scenarios-box">
         <div class="scenarios-header">
           <span class="eyebrow">INSTANT CLINICAL SCENARIOS (FOR JUDGES &amp; DEMO)</span>
-          <span class="hint-text">Simulates full IRIS 5 pipeline with real timed ASL segments</span>
+          <span class="hint-text">Demo scenarios replay prepared transcripts. They are not live IRIS 5 results.</span>
         </div>
         <div class="scenario-grid" role="group" aria-label="Clinical intake scenarios">
           <button type="button" class="scenario-card" data-scenario="chest-pain">
@@ -201,7 +199,7 @@
           <span class="metric-value" id="metric-allergy">—</span>
         </div>
         <div class="metric-cell">
-          <span class="metric-label">IRIS 5 LATENCY</span>
+          <span class="metric-label" id="metric-latency-label">IRIS 5 LATENCY</span>
           <span class="metric-value" id="metric-latency">—</span>
         </div>
       </div>
@@ -215,7 +213,7 @@
       <!-- TRANSLATED TRANSCRIPT + TIMED SEGMENTS -->
       <div class="card-block">
         <div class="card-block-head">
-          <span class="eyebrow">IRIS 5 TRANSLATED TRANSCRIPT</span>
+          <span class="eyebrow" id="transcript-eyebrow">IRIS 5 TRANSLATED TRANSCRIPT</span>
           <span class="mono-meta" id="translation-id">id: pending</span>
         </div>
         <p class="transcript-body" id="transcript-text">
@@ -250,7 +248,7 @@
           <div class="avatar-stage" id="avatar-stage">
             <video id="avatar-video" class="avatar-video" controls playsinline hidden></video>
             <div class="avatar-sim" id="avatar-sim">
-              <div class="avatar-sim-badge">ASL AVATAR STREAM · SIGN-SPEAK GENERATION</div>
+              <div class="avatar-sim-badge">DEMO PREVIEW · TEXT GLOSS ONLY, NOT A SIGNED VIDEO</div>
               <p class="avatar-sim-gloss" id="avatar-gloss"></p>
               <p class="avatar-sim-english" id="avatar-english"></p>
               <div class="avatar-progress-bar"><span id="avatar-progress-fill"></span></div>
@@ -322,7 +320,7 @@
     </a>
     <details class="demo-backup">
       <summary>Backup copy hosted on this site (/demo.mp4)</summary>
-      <video class="demo-player" controls playsinline preload="metadata" aria-label="ClearWard demo video backup copy with English captions">
+      <video class="demo-player" controls playsinline preload="none" aria-label="ClearWard demo video backup copy with English captions">
         <source src="/demo.mp4" type="video/mp4" />
         <a href="/demo.mp4">Download the backup demo video</a>
       </video>
@@ -331,7 +329,7 @@
 
   <footer class="footer">
     <span>ClearWard · Built for The IRIS 5 Hackathon (Sign-Speak) · Deaf-first emergency &amp; clinical intake</span>
-    <span class="mono-meta">Endpoints: /v1/files · /v1/sign/translations · /v1/sign/generations · /v1/audio/speech · /v1/realtime/calls</span>
+    <span class="mono-meta">4 Sign-Speak endpoints used: /v1/files · /v1/sign/translations · /v1/sign/generations · /v1/audio/speech</span>
   </footer>
 
   <script src="app.js" type="module"></script>

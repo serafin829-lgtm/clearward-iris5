@@ -897,7 +897,7 @@ textarea {
 
 /* RESPONSIVE (TABLET & MOBILE 320px+) */
 @media (max-width: 1024px) {
-  .workspace { grid-template-columns: 1fr; }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 640px) {
@@ -980,3 +980,29 @@ textarea {
   border: 1px solid var(--border-strong);
   border-radius: 10px;
 }
+
+/* Narrow phones: keep the top bar inside the viewport (320 px and up) */
+@media (max-width: 640px) {
+  .topbar-left, .topbar-right { width: 100%; max-width: 100%; min-width: 0; }
+  .topbar-right { flex-wrap: wrap; }
+  .model-select-wrap { flex: 1 1 100%; width: 100%; max-width: 100%; min-width: 0; }
+  .model-select-wrap .select-compact, #model-select { display: block; width: 100%; max-width: 100%; min-width: 0; }
+  .topbar-right .btn-ghost, .topbar-right .btn-secondary, .topbar-right .demo-link { min-width: 0; max-width: 100%; white-space: normal; }
+}
+.intake-note { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-muted); }
+img, video, select, textarea { max-width: 100%; }
+
+/* Small phones: the 16:9 camera stage is too short for the idle card, so let it grow */
+@media (max-width: 480px) {
+  .camera-stage { aspect-ratio: auto; min-height: 230px; display: grid; }
+  .camera-stage .video-feed { position: absolute; inset: 0; }
+  .camera-stage .camera-overlay { position: relative; inset: auto; min-height: 230px; padding: 16px 12px; }
+}
+
+/* After a clip is loaded, the video's intrinsic width must not widen the panel */
+.panel, .panel-header, .camera-stage, .controls-row, .card-block { min-width: 0; max-width: 100%; }
+.video-feed, .avatar-video { max-width: 100%; }
+.endpoint-badges { flex-wrap: wrap; min-width: 0; }
+.card-block-head { flex-wrap: wrap; }
+.card-block-head .eyebrow { min-width: 0; }
+.card-block-head .mono-meta { min-width: 0; overflow-wrap: anywhere; }
