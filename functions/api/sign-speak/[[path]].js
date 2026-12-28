@@ -11,7 +11,6 @@ const ALLOWED_PREFIXES = [
   "sign/generations",
   "audio/speech",
   "audio/transcriptions",
-  "realtime/calls",
   "models"
 ];
 
