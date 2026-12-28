@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-contrast="standard">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClearWard — Two-Way ASL Clinical Triage Bridge | IRIS 5</title>
+  <meta name="description" content="Two-way ASL-to-Clinical-English triage & emergency intake bridge for Deaf patients, powered by Sign-Speak IRIS 5." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-workspace">Skip to clinical intake workspace</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <div class="brand" aria-label="ClearWard">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18M3 12h18" />
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">ClearWard</span>
+          <span class="brand-sub">ASL Clinical Triage Bridge</span>
+        </div>
+      </div>
+      <div class="status-pill" id="mode-pill" role="status" aria-live="polite">
+        <span class="status-dot" id="mode-dot"></span>
+        <span id="mode-label">Clinical Demo Mode</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="model-select-wrap">
+        <label for="model-select" class="sr-only">IRIS 5 Recognition Model</label>
+        <select id="model-select" class="select-compact" title="Sign-Speak IRIS 5 Model">
+          <option value="iris.5.glance" selected>iris.5.glance (Balanced · 79.9 BLEURT)</option>
+          <option value="iris.5.glimpse">iris.5.glimpse (Fastest · 0.86s)</option>
+          <option value="iris.5.view">iris.5.view (High Accuracy · 80.7 BLEURT)</option>
+          <option value="iris.5.gaze">iris.5.gaze (Long-Form · 68.36 BLEURT)</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn-ghost" id="btn-contrast" aria-pressed="false" title="Toggle WCAG AAA High Contrast">
+        AAA Contrast
+      </button>
+      <button type="button" class="btn-ghost" id="btn-theme" aria-pressed="false" title="Toggle Night Shift Dark Mode">
+        Night Shift
+      </button>
+      <a class="btn-secondary demo-link" id="watch-demo-link" href="https://vimeo.com/1258415139" target="_blank" rel="noopener">
+        <span aria-hidden="true">▶</span> Watch the 2-min demo
+      </a>
+      <button type="button" class="btn-secondary" id="btn-api-modal">
+        API Settings
+      </button>
+    </div>
+  </header>
+
+  <div class="visual-alert-bar" id="visual-alert-bar" role="status" aria-live="polite">
+    <span class="alert-indicator" aria-hidden="true"></span>
+    <span id="visual-alert-text">Ready for Deaf patient intake. All alerts are 100% visual — no audio-only prompts.</span>
+    <span class="session-id" id="session-id">CASE #CW-2026-014</span>
+  </div>
+
+  <main id="main-workspace" class="workspace">
+    <!-- LEFT COLUMN: PATIENT ASL INTAKE -->
+    <section class="panel panel-patient" aria-labelledby="patient-heading">
+      <div class="panel-header">
+        <div>
+          <span class="eyebrow">01 · PATIENT SIDE (ASL INPUT)</span>
+          <h1 id="patient-heading" class="panel-title">Sign Your Symptoms</h1>
+        </div>
+        <div class="endpoint-badges" aria-label="Active Sign-Speak endpoints">
+          <span class="mono-badge">POST /v1/files</span>
+          <span class="mono-badge">POST /v1/sign/translations</span>
+        </div>
+      </div>
+
+      <div class="camera-stage" id="camera-stage">
+        <video id="patient-video" class="video-feed" playsinline muted aria-label="ASL video preview"></video>
+        <div class="camera-overlay" id="camera-overlay">
+          <div class="camera-idle-card">
+            <div class="sign-icon-ring" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M18 11V6a2 2 0 0 0-4 0v4" />
+                <path d="M14 10V4a2 2 0 0 0-4 0v6" />
+                <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+                <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+              </svg>
+            </div>
+            <p class="camera-idle-title">Camera ready for ASL intake</p>
+            <p class="camera-idle-sub">Record directly from tablet/webcam, upload an ASL clip (.mp4/.webm), or run a clinical scenario below.</p>
+          </div>
+        </div>
+        <div class="rec-banner" id="rec-banner" hidden>
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span>RECORDING ASL</span>
+          <span class="rec-timer" id="rec-timer">00:00</span>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <button type="button" class="btn-primary" id="btn-record">
+          <span class="btn-dot" aria-hidden="true"></span>
+          Start ASL Recording
+        </button>
+        <label class="btn-secondary file-btn" for="file-upload">
+          Upload ASL Video
+          <input type="file" id="file-upload" accept="video/mp4,video/webm,video/quicktime" hidden />
+        </label>
+        <button type="button" class="btn-ghost" id="btn-realtime" title="Live WebRTC streaming via POST /v1/realtime/calls">
+          WebRTC Live
+        </button>
+      </div>
+
+      <!-- PIPELINE STEPPER -->
+      <ol class="pipeline-stepper" id="pipeline-stepper" aria-label="IRIS 5 Translation Pipeline">
+        <li class="step" data-step="upload">
+          <span class="step-num">1</span>
+          <span class="step-name">Upload Media</span>
+          <span class="step-meta" id="step-upload-meta">Idle</span>
+        </li>
+        <li class="step" data-step="queue">
+          <span class="step-num">2</span>
+          <span class="step-name">IRIS 5 Queue</span>
+          <span class="step-meta" id="step-queue-meta">202 Async</span>
+        </li>
+        <li class="step" data-step="translate">
+          <span class="step-num">3</span>
+          <span class="step-name">ASL → English</span>
+          <span class="step-meta" id="step-translate-meta">SRT + Text</span>
+        </li>
+        <li class="step" data-step="triage">
+          <span class="step-num">4</span>
+          <span class="step-name">Clinical Triage</span>
+          <span class="step-meta" id="step-triage-meta">ESI Level</span>
+        </li>
+      </ol>
+
+      <!-- CLINICAL DEMO SCENARIOS -->
+      <div class="scenarios-box">
+        <div class="scenarios-header">
+          <span class="eyebrow">INSTANT CLINICAL SCENARIOS (FOR JUDGES &amp; DEMO)</span>
+          <span class="hint-text">Simulates full IRIS 5 pipeline with real timed ASL segments</span>
+        </div>
+        <div class="scenario-grid" role="group" aria-label="Clinical intake scenarios">
+          <button type="button" class="scenario-card" data-scenario="chest-pain">
+            <span class="scenario-tag tag-urgent">ESI-2 · URGENT</span>
+            <strong>Chest tightness &amp; penicillin allergy</strong>
+            <span>Adult signer · 14.2s ASL clip</span>
+          </button>
+          <button type="button" class="scenario-card" data-scenario="pediatric-fever">
+            <span class="scenario-tag tag-moderate">ESI-3 · MODERATE</span>
+            <strong>Child high fever &amp; ear pain</strong>
+            <span>Deaf parent · 16.8s ASL clip</span>
+          </button>
+          <button type="button" class="scenario-card" data-scenario="pharmacy-refill">
+            <span class="scenario-tag tag-routine">ESI-4 · PHARMACY</span>
+            <strong>Insulin dosage &amp; dizziness check</strong>
+            <span>Outpatient · 11.5s ASL clip</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: CLINICIAN TRIAGE + TWO-WAY ASL AVATAR REPLY -->
+    <section class="panel panel-clinician" aria-labelledby="clinician-heading">
+      <div class="panel-header">
+        <div>
+          <span class="eyebrow">02 · CLINICIAN SIDE (STRUCTURED TRIAGE &amp; ASL REPLY)</span>
+          <h2 id="clinician-heading" class="panel-title">Clinical Summary &amp; Two-Way Response</h2>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-ghost" id="btn-speak" disabled title="Play spoken English via POST /v1/audio/speech">
+            Speak Aloud (TTS)
+          </button>
+          <button type="button" class="btn-ghost" id="btn-download-srt" disabled>
+            Export .SRT
+          </button>
+          <button type="button" class="btn-secondary" id="btn-handoff" disabled>
+            Copy Handoff
+          </button>
+        </div>
+      </div>
+
+      <!-- TRIAGE METRICS STRIP -->
+      <div class="triage-strip" id="triage-strip">
+        <div class="metric-cell">
+          <span class="metric-label">ESI ACUITY</span>
+          <span class="metric-value" id="metric-esi">—</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">PAIN SCALE</span>
+          <span class="metric-value" id="metric-pain">—</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">ALLERGIES</span>
+          <span class="metric-value" id="metric-allergy">—</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">IRIS 5 LATENCY</span>
+          <span class="metric-value" id="metric-latency">—</span>
+        </div>
+      </div>
+
+      <!-- RED FLAGS BANNER -->
+      <div class="red-flag-box" id="red-flag-box" hidden role="alert">
+        <span class="red-flag-badge">CLINICAL RED FLAG</span>
+        <span id="red-flag-text"></span>
+      </div>
+
+      <!-- TRANSLATED TRANSCRIPT + TIMED SEGMENTS -->
+      <div class="card-block">
+        <div class="card-block-head">
+          <span class="eyebrow">IRIS 5 TRANSLATED TRANSCRIPT</span>
+          <span class="mono-meta" id="translation-id">id: pending</span>
+        </div>
+        <p class="transcript-body" id="transcript-text">
+          Waiting for patient ASL video. Record, upload, or select a clinical scenario to inspect the IRIS 5 translation and timed segments.
+        </p>
+        <div class="segments-list" id="segments-list" aria-label="Timed ASL translation segments"></div>
+      </div>
+
+      <!-- TWO-WAY CLINICIAN REPLY -> ASL AVATAR GENERATION -->
+      <div class="card-block reply-block">
+        <div class="card-block-head">
+          <span class="eyebrow">03 · REPLY TO PATIENT IN ASL</span>
+          <span class="mono-badge">POST /v1/sign/generations</span>
+        </div>
+
+        <div class="quick-phrases" role="group" aria-label="Quick clinical responses">
+          <button type="button" class="chip" data-phrase="We understand your symptoms. A nurse is checking your vitals right now.">Checking vitals now</button>
+          <button type="button" class="chip" data-phrase="Are you taking any daily medications or blood thinners?">Ask medications</button>
+          <button type="button" class="chip" data-phrase="Please point to where the pain feels sharpest on a scale from 1 to 10.">Confirm pain 1–10</button>
+          <button type="button" class="chip" data-phrase="Your certified ASL medical interpreter has been requested. We will keep using ClearWard until they arrive.">Interpreter requested</button>
+        </div>
+
+        <div class="reply-input-row">
+          <label for="clinician-reply" class="sr-only">Clinician response to translate into ASL avatar video</label>
+          <textarea id="clinician-reply" rows="2" placeholder="Type a clear clinical message to generate an ASL signing avatar video for the patient…"></textarea>
+          <button type="button" class="btn-primary" id="btn-generate-asl">
+            Generate ASL Reply
+          </button>
+        </div>
+
+        <div class="avatar-output" id="avatar-output" hidden>
+          <div class="avatar-stage" id="avatar-stage">
+            <video id="avatar-video" class="avatar-video" controls playsinline hidden></video>
+            <div class="avatar-sim" id="avatar-sim">
+              <div class="avatar-sim-badge">ASL AVATAR STREAM · SIGN-SPEAK GENERATION</div>
+              <p class="avatar-sim-gloss" id="avatar-gloss"></p>
+              <p class="avatar-sim-english" id="avatar-english"></p>
+              <div class="avatar-progress-bar"><span id="avatar-progress-fill"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ENCOUNTER LOG -->
+      <div class="card-block">
+        <div class="card-block-head">
+          <span class="eyebrow">TWO-WAY ENCOUNTER LOG</span>
+          <span class="mono-meta" id="log-count">0 turns</span>
+        </div>
+        <ul class="encounter-log" id="encounter-log">
+          <li class="log-empty">No clinical turns recorded yet.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- API CONFIGURATION MODAL -->
+  <div class="modal-backdrop" id="api-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title">Sign-Speak IRIS 5 API Settings</h2>
+        <button type="button" class="btn-ghost" id="btn-close-modal" aria-label="Close modal">Close</button>
+      </div>
+      <p class="modal-desc">
+        In production on Cloudflare Pages, <code>SIGN_SPEAK_API_KEY</code> is stored server-side in <code>functions/api/sign-speak/[[path]].js</code> so keys never enter the browser. Judges can also enter a session key below to test live IRIS 5 endpoints immediately.
+      </p>
+      <div class="field-group">
+        <label for="api-mode-select">Execution Mode</label>
+        <select id="api-mode-select" class="input-field">
+          <option value="demo">Clinical Demo Mode (No API key required)</option>
+          <option value="live">Live Sign-Speak IRIS 5 API (via /api/sign-speak proxy)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="judge-api-key">Optional Session API Key (<code>s8k_sk_...</code> or <code>s8k_pk_...</code>)</label>
+        <input type="password" id="judge-api-key" class="input-field" placeholder="s8k_sk_..." autocomplete="off" />
+        <span class="field-hint">Kept in memory only for this tab; never saved to localStorage.</span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="btn-test-health">Check Proxy Health</button>
+        <button type="button" class="btn-primary" id="btn-save-settings">Save Settings</button>
+      </div>
+      <pre class="health-out" id="health-out" hidden></pre>
+    </div>
+  </div>
+
+  <section class="demo-section" id="demo-video" aria-labelledby="demo-heading">
+    <div class="demo-head">
+      <div>
+        <span class="eyebrow">DEMO VIDEO · 2 MIN 13 S</span>
+        <h2 id="demo-heading" class="panel-title">Watch the 2-min demo</h2>
+      </div>
+      <div class="demo-actions">
+        <a class="btn-secondary" id="demo-vimeo-link" href="https://vimeo.com/1258415139" target="_blank" rel="noopener">Watch on Vimeo</a>
+        <a class="btn-ghost" id="demo-backup-link" href="/demo.mp4" target="_blank" rel="noopener">Backup MP4</a>
+      </div>
+    </div>
+    <a class="demo-vimeo-card" href="https://vimeo.com/1258415139" target="_blank" rel="noopener">
+      <span class="demo-vimeo-play" aria-hidden="true">▶</span>
+      <span class="demo-vimeo-copy">
+        <strong>Watch the 2-min demo on Vimeo</strong>
+        <span>vimeo.com/1258415139 · public · English captions</span>
+      </span>
+    </a>
+    <details class="demo-backup">
+      <summary>Backup copy hosted on this site (/demo.mp4)</summary>
+      <video class="demo-player" controls playsinline preload="metadata" aria-label="ClearWard demo video backup copy with English captions">
+        <source src="/demo.mp4" type="video/mp4" />
+        <a href="/demo.mp4">Download the backup demo video</a>
+      </video>
+    </details>
+  </section>
+
+  <footer class="footer">
+    <span>ClearWard · Built for The IRIS 5 Hackathon (Sign-Speak) · Deaf-first emergency &amp; clinical intake</span>
+    <span class="mono-meta">Endpoints: /v1/files · /v1/sign/translations · /v1/sign/generations · /v1/audio/speech · /v1/realtime/calls</span>
+  </footer>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
