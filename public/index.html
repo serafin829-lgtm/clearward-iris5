@@ -50,7 +50,7 @@
       <button type="button" class="btn-ghost" id="btn-theme" aria-pressed="false" title="Toggle Night Shift Dark Mode">
         Night Shift
       </button>
-      <a class="btn-secondary demo-link" id="watch-demo-link" href="https://vimeo.com/1258415139" target="_blank" rel="noopener">
+      <a class="btn-secondary demo-link" id="watch-demo-link" href="#demo-video">
         <span aria-hidden="true">▶</span> Watch the 2-min demo
       </a>
       <button type="button" class="btn-secondary" id="btn-api-modal">
@@ -303,28 +303,19 @@
   <section class="demo-section" id="demo-video" aria-labelledby="demo-heading">
     <div class="demo-head">
       <div>
-        <span class="eyebrow">DEMO VIDEO · 2 MIN 13 S</span>
+        <span class="eyebrow">DEMO VIDEO · 2 MIN 24 S</span>
         <h2 id="demo-heading" class="panel-title">Watch the 2-min demo</h2>
       </div>
       <div class="demo-actions">
-        <a class="btn-secondary" id="demo-vimeo-link" href="https://vimeo.com/1258415139" target="_blank" rel="noopener">Watch on Vimeo</a>
-        <a class="btn-ghost" id="demo-backup-link" href="/demo.mp4" target="_blank" rel="noopener">Backup MP4</a>
+        <a class="btn-secondary" id="demo-backup-link" href="/demo.mp4" target="_blank" rel="noopener">Open MP4</a>
       </div>
     </div>
-    <a class="demo-vimeo-card" href="https://vimeo.com/1258415139" target="_blank" rel="noopener">
-      <span class="demo-vimeo-play" aria-hidden="true">▶</span>
-      <span class="demo-vimeo-copy">
-        <strong>Watch the 2-min demo on Vimeo</strong>
-        <span>vimeo.com/1258415139 · public · English captions</span>
-      </span>
-    </a>
-    <details class="demo-backup">
-      <summary>Backup copy hosted on this site (/demo.mp4)</summary>
-      <video class="demo-player" controls playsinline preload="none" aria-label="ClearWard demo video backup copy with English captions">
+    <div class="demo-backup" style="margin-top:0">
+      <video class="demo-player" controls playsinline preload="none" aria-label="ClearWard demo video with English narration and captions">
         <source src="/demo.mp4" type="video/mp4" />
-        <a href="/demo.mp4">Download the backup demo video</a>
+        <a href="/demo.mp4">Download the demo video</a>
       </video>
-    </details>
+    </div>
   </section>
 
   <footer class="footer">

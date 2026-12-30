@@ -37,6 +37,5 @@ npx wrangler pages secret put SIGN_SPEAK_API_KEY --project-name clearward-iris5
 
 ## Demo video
 
-- Primary: https://vimeo.com/1258415139
-- Backup hosted with the prototype: https://clearward-iris5.pages.dev/demo.mp4
+- Demo video (2 min 24 s), hosted with the prototype: https://clearward-iris5.pages.dev/demo.mp4
 - Live prototype: https://clearward-iris5.pages.dev
